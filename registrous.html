@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen-Andrea🥹</title>
+</head>
+<body>
+   <style>
+   body {
+    background-color: #ffc0cb;
+    font-family: cursive;
+   }
+   .cuadro {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    width: 300px;
+   }
+   input, select, button { 
+    width: 100%; 
+    margin-top: 10px;
+    font-family: cursive;
+   }
+   button {
+    background-color: #ff69b4;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    border-bottom-right-radius: 20px 50%;
+
+   }
+   .tarjeta {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-top: 12px;
+    width: 300px;
+   }
+   </style> 
+<div class="cuadro">
+    <h2>Registro de Usuarios 📋</h2>
+     
+    <label>Usuario</label><br>
+    <input type="text" id="nombre"><br>
+    <br><label>Contraseña</label><br>
+    <input type="password" id="cont"><br> 
+    <br><select id="opcion">
+        <option value="normal">Usuario Normal</option>
+        <option value="admin">Administrador</option>
+    </select>
+    <button onclick="agregar()">Guardar Usuario</button>
+</div>
+<div id="lista"></div>
+<script>
+    // esta es la clase base para todos los usuarios
+    class cuenta {
+        constructor(us,cont){
+            this.usuario = us;
+            this.cont= cont;
+        }
+    }
+    // esta es la clase que hereda de cuenta solo para los administradores
+    class Administrador extends cuenta { // nos robamos cuenta
+        constructor(us, cont){ // aqui estamos heredando cuenta
+            super(us,cont); //llama al constructor padree
+            this.tipo = "Administrador";
+            this.permisos = "Acceso totaal";
+        }
+    }
+    // esta es otra clase que hereda de cuenta solo para los usuarios normales
+    class UsuarioNormal extends cuenta {
+        constructor(us, cont){
+            super(us,cont);
+            this.tipo = "Normal";
+            this.permisos= "Solo Lectura"
+        }
+    }
+     // aqui es donde guardamos los usuarios en el local storage
+     let cuentas = [];
+     if (localStorage.getItem("datos")) {
+        cuentas = JSON.parse(localStorage.getItem("datos"));
+        }
+
+    function agregar(){
+        // lo que el usuario escriba en los inputs lo guardamos aqui
+        let nombre = document.getElementById("nombre").value;
+        let contraseña = document.getElementById("cont").value;
+        let opcion = document.getElementById("opcion").value;
+        // y si falta algo mandara un mensaje de error
+        if (nombre === "" || contraseña === "") {
+            alert("Completa todos los datos 😑");
+            return;
+        }
+        // decidimos que tipo de usuario es segun lo que se elegió en el select
+        let nuevo = (opcion === "admin") ? new Administrador(nombre, contraseña) : new UsuarioNormal(nombre, contraseña);
+        // guardamos el nuevo usuario 
+        cuentas.push(nuevo);
+        // y lo guardamos en el local storage, que es la memoria 
+        localStorage.setItem("datos", JSON.stringify(cuentas));
+        // limpiamos los inputs
+        document.getElementById("nombre").value = "";
+        document.getElementById("cont").value = "";
+         // mostramos la lista de usuarios 
+        acabe();
+    }
+
+    function eliminar(i) { // quitamos el usuaario
+        cuentas.splice(i,1);
+        localStorage.setItem("datos", JSON.stringify(cuentas)); // actualizamos el local storage
+        // y se actualiza la lista 
+        acabe();
+    }
+
+    function login(i) {
+        // aqui es donde se hace el login, se pide la contraseña y se compara con la contraseña del usuario seleccionado
+        let usuarioSeleccionado = cuentas[i];
+        let contraseñain = prompt ("Ingresa la contraseña: ")
+        // si la contraseña esta bien se muestra un mensaje de bienvenida, y si no se muestra un mensaje de error
+        if (contraseñain === usuarioSeleccionado.cont) {
+            alert("Bienvenido 😀 " + usuarioSeleccionado.usuario); 
+        } else {
+            alert("Contraseña incorrecta ✖️")
+        }
+
+    }
+    function acabe(){
+        // se recorre la lista y se muestra una tarjeta para cada usuario
+        // con su nombre, tipo y permisos, y dos botones para hacer login y eliminar al usuario
+        let todo = document.getElementById("lista");
+        todo.innerHTML="<h3>Usuarios Registrados:</h3>"
+        cuentas.forEach((item, i) => {
+            todo.innerHTML +=  `
+            <div class = "tarjeta">
+                <b>Usuario:</b> ${item.usuario}<br>
+                <b>Tipo:</b> ${item.tipo}<br>
+                <b>Permisos:</b> ${item.permisos}<br>
+                <button onclick="login(${i})">Login</button>
+                <button onclick="eliminar(${i})">Eliminar</button>
+                </div>`;
+            });
+    }
+
+
+// al abrir la pagina se muestra la lista de usuarios quee ya esran registrados
+    acabe();
+</script>
+</body>
+</html>
